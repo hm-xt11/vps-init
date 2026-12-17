@@ -185,8 +185,9 @@ ListenStream=
 ListenStream=${P}
 EOF
   systemctl daemon-reload
+  # 若 ssh.service 已在运行，systemd 会拒绝重启 ssh.socket，需先停 ssh.service（不会断开当前会话）
+  systemctl stop ssh.service 2>/dev/null || systemctl stop sshd.service 2>/dev/null || true
   systemctl restart ssh.socket
-  systemctl try-reload-or-restart ssh 2>/dev/null || true
   ok "ssh.socket 已切换至端口 ${P}。"
 else
   systemctl reload ssh 2>/dev/null || systemctl reload sshd
